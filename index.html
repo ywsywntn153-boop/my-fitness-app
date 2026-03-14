@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מרכז בריאות וכושר</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    background: #f5f4f0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .app-container {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+  }
+  /* שימוש ב-iframe מונע את התנגשויות הקוד בין האפליקציות */
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+  }
+  iframe.active {
+    display: block;
+  }
+  .nav-bar {
+    background: #ffffff;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    width: 100%;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    z-index: 10;
+  }
+  .nav-item {
+    text-align: center;
+    color: #888;
+    cursor: pointer;
+    flex: 1;
+    padding: 8px;
+    transition: all 0.2s;
+    border-radius: 8px;
+    margin: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-item:hover {
+    background: #f9f9f9;
+  }
+  .nav-icon {
+    font-size: 24px;
+    display: block;
+  }
+  .nav-text {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  
+  /* צבעים ייעודיים לכל טאב כשהוא פעיל */
+  .nav-item.active.weight-tab {
+    color: #3B6D11; /* ירוק שמתאים למעקב משקל */
+  }
+  .nav-item.active.run-tab {
+    color: #1D9E75; /* ירוק-כחלחל שמתאים למעקב הריצות */
+  }
+</style>
+</head>
+<body>
+
+  <div class="app-container">
+    <iframe id="frame-weight" src="weight_tracker_v2.html" class="active"></iframe>
+    <iframe id="frame-run" src="run_tracker.html"></iframe>
+  </div>
+
+  <div class="nav-bar">
+    <div class="nav-item active weight-tab" id="tab-weight" onclick="switchTab('weight')">
+      <span class="nav-icon">⚖️</span>
+      <span class="nav-text">מעקב משקל</span>
+    </div>
+    <div class="nav-item run-tab" id="tab-run" onclick="switchTab('run')">
+      <span class="nav-icon">🏃</span>
+      <span class="nav-text">מעקב ריצות</span>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabName) {
+      // הסתרת כל המסכים
+      document.getElementById('frame-weight').classList.remove('active');
+      document.getElementById('frame-run').classList.remove('active');
+      
+      // איפוס בחירת הטאבים
+      document.getElementById('tab-weight').classList.remove('active');
+      document.getElementById('tab-run').classList.remove('active');
+      
+      // הפעלת המסך והטאב הרלוונטיים
+      document.getElementById('frame-' + tabName).classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+  </script>
+</body>
+</html>
