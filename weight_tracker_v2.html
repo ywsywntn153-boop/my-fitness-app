@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מעקב משקל</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;direction:rtl;background:#f5f4f0;min-height:100vh;padding:1rem}
+:root{
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f0ede8;
+  --color-text-primary:#1a1a1a;
+  --color-text-secondary:#6b6b6b;
+  --color-border-tertiary:rgba(0,0,0,0.1);
+  --color-border-secondary:rgba(0,0,0,0.2);
+  --color-border-primary:rgba(0,0,0,0.35);
+  --border-radius-md:8px;
+  --border-radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --color-background-primary:#1e1e1e;
+    --color-background-secondary:#2a2a2a;
+    --color-text-primary:#f0ede8;
+    --color-text-secondary:#a0a0a0;
+    --color-border-tertiary:rgba(255,255,255,0.1);
+    --color-border-secondary:rgba(255,255,255,0.2);
+    --color-border-primary:rgba(255,255,255,0.35);
+  }
+  body{background:#141414}
+}
+.app{padding:1.5rem 1rem;max-width:480px;margin:0 auto}
+.title{font-family:'Fraunces',serif;font-size:28px;font-weight:300;color:var(--color-text-primary);margin-bottom:2px}
+.subtitle{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.2rem}
+.motivation{border-radius:var(--border-radius-lg);padding:12px 16px;margin-bottom:1.2rem;font-size:14px;font-weight:500;line-height:1.5}
+.motivation.great{background:#EAF3DE;color:#27500A}
+.motivation.good{background:#E6F1FB;color:#0C447C}
+.motivation.start{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.2rem}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 8px;text-align:center}
+.stat-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:3px;line-height:1.3}
+.stat-val{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.stat-unit{font-size:10px;color:var(--color-text-secondary)}
+.stat-val.green{color:#3B6D11}
+.stat-val.red{color:#A32D2D}
+.stat-val.blue{color:#185FA5}
+.progress-bar-wrap{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.2rem}
+.pb-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pb-title{font-size:13px;color:var(--color-text-secondary)}
+.pb-pct{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.pb-track{background:var(--color-border-tertiary);border-radius:99px;height:8px;overflow:hidden}
+.pb-fill{height:100%;border-radius:99px;background:#3B6D11;transition:width 0.6s ease}
+.badges-row{display:flex;justify-content:space-between;margin-top:6px}
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;font-weight:500}
+.badge.start{background:#EAF3DE;color:#27500A}
+.badge.goal{background:#E6F1FB;color:#0C447C}
+.trend-row{display:flex;align-items:center;gap:8px;margin-bottom:1.2rem;padding:10px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)}
+.trend-icon{font-size:18px}
+.trend-text{font-size:13px;color:var(--color-text-secondary)}
+.trend-val{font-size:13px;font-weight:500}
+.section-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px}
+.log-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.2rem}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.input-group{flex:1}
+.input-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+input[type=number],input[type=date]{width:100%;font-size:15px;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-family:inherit}
+input[type=number]:focus,input[type=date]:focus{outline:none;border-color:var(--color-border-primary)}
+.btn-add{background:#3B6D11;color:#fff;border:none;border-radius:var(--border-radius-md);padding:8px 16px;font-size:14px;font-family:inherit;cursor:pointer;white-space:nowrap;font-weight:500}
+.btn-add:hover{background:#27500A}
+.btn-blue{background:#185FA5}
+.btn-blue:hover{background:#0C447C}
+.chart-wrap{position:relative;width:100%;height:180px;margin-bottom:1.2rem}
+.entries-list{max-height:200px;overflow-y:auto}
+.entry-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.entry-row:last-child{border-bottom:none}
+.entry-date{font-size:13px;color:var(--color-text-secondary)}
+.entry-weight{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.entry-diff{font-size:12px;margin-right:6px}
+.entry-diff.neg{color:#3B6D11}
+.entry-diff.pos{color:#A32D2D}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:13px;padding:2px 6px;border-radius:4px}
+.del-btn:hover{color:#A32D2D}
+.empty{text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:14px}
+.streak-badge{display:inline-flex;align-items:center;gap:4px;background:#FAEEDA;color:#633806;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.2rem">
+    <div class="title">מעקב משקל</div>
+    <div class="streak-badge" id="streak-badge" style="display:none">🔥 <span id="streak-num">0</span> שבועות</div>
+  </div>
+  <div class="subtitle">הדרך שלך אל המטרה</div>
+
+  <div class="motivation start" id="motivation-box">הכנס את המשקל הראשון שלך כדי להתחיל 🚀</div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">משקל נוכחי</div><div class="stat-val" id="s-current">—</div><div class="stat-unit">ק"ג</div></div>
+    <div class="stat-card"><div class="stat-label">ירדתי</div><div class="stat-val green" id="s-lost">0</div><div class="stat-unit">ק"ג</div></div>
+    <div class="stat-card"><div class="stat-label">נותר</div><div class="stat-val" id="s-remain">—</div><div class="stat-unit">ק"ג</div></div>
+    <div class="stat-card"><div class="stat-label">ממוצע שבועי</div><div class="stat-val blue" id="s-weekly">—</div><div class="stat-unit">ק"ג/שבוע</div></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="pb-header">
+      <span class="pb-title">התקדמות לעבר המטרה</span>
+      <span class="pb-pct" id="pb-pct">0%</span>
+    </div>
+    <div class="pb-track"><div class="pb-fill" id="pb-fill" style="width:0%"></div></div>
+    <div class="badges-row">
+      <span class="badge start" id="badge-start">התחלה: —</span>
+      <span class="badge goal" id="badge-goal">יעד: —</span>
+    </div>
+  </div>
+
+  <div class="trend-row" id="trend-row" style="display:none">
+    <span class="trend-icon" id="trend-icon">→</span>
+    <span class="trend-text">מגמה 7 ימים אחרונים:</span>
+    <span class="trend-val" id="trend-val">—</span>
+  </div>
+
+  <div class="log-card">
+    <div class="section-title">הגדר יעד</div>
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:1rem">
+      <div class="input-group"><div class="input-label">משקל יעד (ק"ג)</div><input type="number" id="goal-input" step="0.1" min="30" max="250" placeholder="לדוגמה: 65"></div>
+      <button class="btn-add btn-blue" onclick="setGoal()">שמור</button>
+    </div>
+    <div class="section-title">רשום שקילה חדשה</div>
+    <div class="input-row">
+      <div class="input-group"><div class="input-label">משקל (ק"ג)</div><input type="number" id="weight-input" step="0.1" min="30" max="300" placeholder="72.5"></div>
+      <div class="input-group"><div class="input-label">תאריך</div><input type="date" id="date-input"></div>
+      <button class="btn-add" onclick="addEntry()">+ הוסף</button>
+    </div>
+  </div>
+
+  <div class="section-title">גרף התקדמות</div>
+  <div class="chart-wrap"><canvas id="wChart"></canvas></div>
+
+  <div class="section-title">היסטוריה</div>
+  <div class="entries-list" id="entries-list"><div class="empty">אין רשומות עדיין</div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let entries=[],goal=null,chart=null;
+function todayStr(){return new Date().toISOString().split('T')[0];}
+document.getElementById('date-input').value=todayStr();
+
+function loadData(){
+  try{const r=localStorage.getItem('wt-entries');if(r)entries=JSON.parse(r);}catch(e){entries=[];}
+  try{const r=localStorage.getItem('wt-goal');if(r)goal=parseFloat(r);}catch(e){goal=null;}
+  if(goal)document.getElementById('goal-input').value=goal;
+  render();
+}
+function saveData(){
+  try{localStorage.setItem('wt-entries',JSON.stringify(entries));}catch(e){}
+  if(goal!=null)try{localStorage.setItem('wt-goal',String(goal));}catch(e){}
+}
+function setGoal(){
+  const v=parseFloat(document.getElementById('goal-input').value);
+  if(isNaN(v)||v<30||v>250){alert('אנא הכנס משקל יעד תקין');return;}
+  goal=v;saveData();render();
+}
+function addEntry(){
+  const w=parseFloat(document.getElementById('weight-input').value);
+  const d=document.getElementById('date-input').value;
+  if(isNaN(w)||w<30||w>300){alert('אנא הכנס משקל תקין');return;}
+  if(!d){alert('אנא בחר תאריך');return;}
+  entries=entries.filter(e=>e.date!==d);
+  entries.push({date:d,weight:w});
+  entries.sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('weight-input').value='';
+  saveData();render();
+}
+function deleteEntry(date){entries=entries.filter(e=>e.date!==date);saveData();render();}
+
+function weeklyAvg(sorted){
+  if(sorted.length<2)return null;
+  const first=sorted[0],last=sorted[sorted.length-1];
+  const days=(new Date(last.date)-new Date(first.date))/(1000*60*60*24);
+  if(days<1)return null;
+  return +((first.weight-last.weight)/(days/7)).toFixed(2);
+}
+function calcStreak(sorted){
+  if(!sorted.length)return 0;
+  const weeks=new Set();
+  sorted.forEach(e=>{
+    const d=new Date(e.date),jan1=new Date(d.getFullYear(),0,1);
+    const week=Math.ceil(((d-jan1)/(86400000)+jan1.getDay()+1)/7);
+    weeks.add(d.getFullYear()+'-'+week);
+  });
+  const arr=[...weeks].sort();
+  let streak=1,max=1;
+  for(let i=1;i<arr.length;i++){
+    const[y1,w1]=arr[i-1].split('-').map(Number);
+    const[y2,w2]=arr[i].split('-').map(Number);
+    if((y2===y1&&w2===w1+1)||(y2===y1+1&&w1>=52&&w2===1)){streak++;max=Math.max(max,streak);}
+    else streak=1;
+  }
+  return max;
+}
+function calcTrend(sorted){
+  if(sorted.length<2)return null;
+  const recent=sorted.filter(e=>(new Date()-new Date(e.date))/86400000<=7);
+  if(recent.length<2)return null;
+  return +(recent[recent.length-1].weight-recent[0].weight).toFixed(1);
+}
+function motivationMsg(lost,pct,weekly){
+  if(lost===0||!weekly)return{text:'הכנס את המשקל הראשון שלך כדי להתחיל 🚀',cls:'start'};
+  if(pct>=100)return{text:'🎉 הגעת למטרה! כל הכבוד, הצלחת!',cls:'great'};
+  if(lost>0&&weekly>0)return{text:`יופי! ירדת ${lost} ק"ג עד עכשיו. קצב של ${weekly} ק"ג לשבוע — המשך כך! 💪`,cls:'great'};
+  if(lost>0)return{text:`ירדת ${lost} ק"ג — אתה על הדרך הנכונה! 👍`,cls:'good'};
+  return{text:'התחלת! כל צעד קטן חשוב. המשך לשקול כדי לעקוב 📊',cls:'start'};
+}
+function fmt(dateStr){const[y,m,d]=dateStr.split('-');return d+'/'+m;}
+
+function render(){
+  const sorted=[...entries].sort((a,b)=>a.date.localeCompare(b.date));
+  const first=sorted[0],last=sorted[sorted.length-1];
+  const cur=last?last.weight:null,start=first?first.weight:null;
+  const lost=+(start&&cur?start-cur:0).toFixed(1);
+  const remain=goal&&cur?+(cur-goal).toFixed(1):null;
+  const weekly=weeklyAvg(sorted),streak=calcStreak(sorted),trend=calcTrend(sorted);
+
+  document.getElementById('s-current').textContent=cur?cur.toFixed(1):'—';
+  document.getElementById('s-lost').textContent=lost>0?lost.toFixed(1):(lost<0?'+'+Math.abs(lost).toFixed(1):'0');
+  document.getElementById('s-remain').textContent=remain!=null?(remain<=0?'הגעת!':remain.toFixed(1)):'—';
+  document.getElementById('s-weekly').textContent=weekly!=null?Math.abs(weekly).toFixed(1):'—';
+  document.getElementById('badge-start').textContent=start?'התחלה: '+start.toFixed(1):'התחלה: —';
+  document.getElementById('badge-goal').textContent=goal?'יעד: '+goal.toFixed(1):'יעד: —';
+
+  let pct=0;
+  if(start&&goal&&cur&&start!==goal)pct=Math.min(100,Math.max(0,Math.round((start-cur)/(start-goal)*100)));
+  document.getElementById('pb-pct').textContent=pct+'%';
+  document.getElementById('pb-fill').style.width=pct+'%';
+
+  const msg=motivationMsg(lost,pct,weekly);
+  const mbox=document.getElementById('motivation-box');
+  mbox.textContent=msg.text;mbox.className='motivation '+msg.cls;
+
+  const sb=document.getElementById('streak-badge');
+  if(streak>=2){sb.style.display='inline-flex';document.getElementById('streak-num').textContent=streak;}
+  else sb.style.display='none';
+
+  const tr=document.getElementById('trend-row');
+  if(trend!==null){
+    tr.style.display='flex';
+    const icon=trend<-0.2?'📉':trend>0.2?'📈':'➡️';
+    const col=trend<-0.2?'#3B6D11':trend>0.2?'#A32D2D':'#888';
+    document.getElementById('trend-icon').textContent=icon;
+    document.getElementById('trend-val').textContent=(trend<0?'':'+')+(trend.toFixed(1))+' ק"ג ב-7 ימים';
+    document.getElementById('trend-val').style.color=col;
+  }else tr.style.display='none';
+
+  renderChart(sorted);renderList(sorted);
+}
+
+function renderChart(sorted){
+  const ctx=document.getElementById('wChart').getContext('2d');
+  if(chart){chart.destroy();}
+  if(!sorted.length)return;
+  const labels=sorted.map(e=>fmt(e.date)),data=sorted.map(e=>e.weight);
+  const datasets=[{label:'משקל',data,borderColor:'#3B6D11',backgroundColor:'rgba(59,109,17,0.08)',tension:0.35,pointRadius:4,pointBackgroundColor:'#3B6D11',fill:true,borderWidth:2}];
+  if(goal)datasets.push({label:'יעד',data:data.map(()=>goal),borderColor:'#185FA5',borderDash:[5,4],pointRadius:0,borderWidth:1.5,fill:false});
+  chart=new Chart(ctx,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},color:'#888',autoSkip:sorted.length>10,maxRotation:0},grid:{display:false}},y:{ticks:{font:{size:11},color:'#888',callback:(v)=>v.toFixed(0)},grid:{color:'rgba(0,0,0,0.06)'}}}}});
+}
+
+function renderList(sorted){
+  const el=document.getElementById('entries-list');
+  if(!sorted.length){el.innerHTML='<div class="empty">אין רשומות עדיין</div>';return;}
+  const rev=[...sorted].reverse();
+  el.innerHTML=rev.map((e,i)=>{
+    const prev=rev[i+1];let dh='';
+    if(prev){const d=+(e.weight-prev.weight).toFixed(1);if(d<0)dh=`<span class="entry-diff neg">▼${Math.abs(d)}</span>`;else if(d>0)dh=`<span class="entry-diff pos">▲${d}</span>`;}
+    return `<div class="entry-row"><span class="entry-date">${fmt(e.date)} ${e.date.split('-')[0]}</span><div style="display:flex;align-items:center">${dh}<span class="entry-weight">${e.weight.toFixed(1)} ק"ג</span><button class="del-btn" onclick="deleteEntry('${e.date}')">✕</button></div></div>`;
+  }).join('');
+}
+
+loadData();
+</script>
+</body>
+</html>

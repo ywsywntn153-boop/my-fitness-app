@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>מעקב ריצות</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:1.5rem}
+.wrap{max-width:740px;margin:0 auto}
+.screen{display:none}.screen.active{display:block}
+
+/* API KEY SCREEN */
+.key-card{background:#fff;border-radius:12px;padding:2rem;border:0.5px solid #ddd;max-width:420px;margin:4rem auto;text-align:center}
+.key-card h2{font-size:18px;font-weight:500;margin-bottom:8px}
+.key-card p{font-size:13px;color:#888;margin-bottom:20px;line-height:1.6}
+.key-input{width:100%;font-size:14px;padding:9px 12px;border-radius:8px;border:0.5px solid #ccc;margin-bottom:8px}
+.key-hint{font-size:11px;color:#aaa;margin-bottom:16px}
+.key-hint a{color:#1D9E75;text-decoration:none}
+
+/* BUTTONS */
+.btn{padding:8px 18px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a1a;font-size:13px;cursor:pointer;transition:all .15s}
+.btn:hover{background:#f5f5f3}
+.btn-g{background:#1D9E75;color:#fff;border-color:#1D9E75;font-weight:500}
+.btn-g:hover{background:#0F6E56}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-r{border-color:#F09595;color:#A32D2D}.btn-r:hover{background:#FCEBEB}
+
+/* USERS */
+.user-card{background:#fff;border:0.5px solid #ddd;border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.user-card:hover{background:#f9f9f7;border-color:#bbb}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;flex-shrink:0}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}.stats .stat:last-child{grid-column:1/-1}
+.stat{background:#f1efe8;border-radius:8px;padding:10px 12px}
+.stat .sl{font-size:11px;color:#888;margin-bottom:3px}
+.stat .sv{font-size:18px;font-weight:500}
+
+/* TABLE */
+.tbl-wrap{background:#fff;border:0.5px solid #ddd;border-radius:12px;overflow:hidden;margin-top:4px}
+.rrow{display:grid;grid-template-columns:70px 60px 52px 90px 56px 24px;gap:4px;align-items:start;padding:8px 12px;font-size:12px;border-bottom:0.5px solid #eee}
+.rrow:last-child{border-bottom:none}
+.rrow:nth-child(even){background:#f9f9f7}
+.hdr{font-size:11px;font-weight:500;color:#888;background:#fff!important;border-bottom:0.5px solid #ddd!important}
+.xbtn{width:20px;height:20px;border-radius:50%;border:0.5px solid #ddd;background:transparent;cursor:pointer;font-size:12px;color:#999;display:flex;align-items:center;justify-content:center}
+.xbtn:hover{background:#FCEBEB;color:#A32D2D}
+.note-row{grid-column:1/-1;font-size:11px;color:#777;padding:3px 0 3px 6px;border-right:2px solid #1D9E75;line-height:1.6;margin-top:1px}
+
+/* MODALS */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.mbox{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:360px;max-height:90vh;overflow-y:auto;border:0.5px solid #ddd}
+.mbox-lg{max-width:440px}
+input,textarea{font-family:Arial,sans-serif}
+
+/* FORM */
+.irow{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.irow label{font-size:12px;color:#888}
+.irow input{font-size:14px;padding:7px 10px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a1a;width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cf{background:#f5f5f3;border-radius:8px;padding:8px 10px}
+.cfl{font-size:11px;color:#888;margin-bottom:3px}
+.cfv{font-size:15px;font-weight:500}
+.hint{font-size:11px;color:#aaa;margin:-6px 0 12px}
+
+/* TABS */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+.tab{padding:10px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#888;font-size:13px;cursor:pointer;text-align:center;transition:all .15s}
+.tab.on{background:#1D9E75;color:#fff;border-color:#1D9E75;font-weight:500}
+.panel{display:none}.panel.on{display:block}
+
+/* DROPZONE */
+.dz{border:1.5px dashed #ccc;border-radius:8px;padding:20px;text-align:center;cursor:pointer;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;justify-content:center;transition:all .15s}
+.dz:hover{border-color:#1D9E75;background:#f5f5f3}
+.thumb{width:100%;border-radius:8px;max-height:140px;object-fit:cover;margin-bottom:6px;display:none}
+
+/* AI CARD */
+.ai-card{background:#f1efe8;border-radius:12px;padding:14px 16px;margin-top:14px;border-right:3px solid #1D9E75;display:none;line-height:1.8;font-size:13px}
+.ai-card.on{display:block}
+.ai-lbl{font-size:11px;font-weight:500;color:#0F6E56;margin-bottom:8px}
+
+/* PILLS */
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:6px;font-weight:500}
+.p-ok{background:#E1F5EE;color:#0F6E56}
+.p-err{background:#FCEBEB;color:#A32D2D}
+.p-wait{background:#FAEEDA;color:#854F0B}
+
+/* DOTS */
+.dots{display:flex;gap:4px;padding:4px 0}
+.dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;animation:bnc 1s infinite;display:inline-block}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes bnc{0%,80%,100%{transform:scale(1)}40%{transform:scale(1.5)}}
+
+/* DELTA */
+.up{color:#0F6E56;font-size:10px;font-weight:500}
+.dn{color:#A32D2D;font-size:10px;font-weight:500}
+
+/* BACK */
+.back{font-size:13px;color:#888;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-bottom:1rem;background:none;border:none;padding:0}
+.back:hover{color:#1a1a1a}
+
+/* COLOR DOTS */
+.cdot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;display:inline-block}
+.cdot.on{border-color:#1a1a1a}
+
+/* OVERALL BTN */
+.obtn{width:100%;padding:10px;border-radius:8px;border:0.5px solid #ccc;background:#fff;font-size:13px;cursor:pointer;text-align:center;margin-bottom:1rem;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.obtn:hover{border-color:#1D9E75;color:#1D9E75}
+
+/* PAGE HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.page-title{font-size:20px;font-weight:500}
+.key-badge{font-size:11px;color:#aaa;cursor:pointer;background:#f1efe8;padding:4px 10px;border-radius:6px;border:none}
+.key-badge:hover{color:#888}
+.empty{text-align:center;padding:2rem;color:#aaa;font-size:13px}
+
+@media(max-width:500px){
+  .stats{grid-template-columns:1fr 1fr}
+  .rrow{grid-template-columns:60px 50px 48px 80px 50px 22px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- API KEY SCREEN -->
+  <div class="screen active" id="s-key">
+    <div class="key-card">
+      <div style="font-size:36px;margin-bottom:12px">🏃</div>
+      <h2>מעקב ריצות + AI</h2>
+      <p>כדי שAI יוכל לנתח את הריצות שלך,<br/>הכנס מפתח API של Anthropic.</p>
+      <input class="key-input" type="password" id="api-key-input" placeholder="sk-ant-..."/>
+      <p class="key-hint">השג מפתח חינמי ב: <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a><br/>המפתח נשמר רק במחשב שלך (localStorage)</p>
+      <button class="btn btn-g" style="width:100%" onclick="setKey()">התחל ↗</button>
+    </div>
+  </div>
+
+  <!-- USERS SCREEN -->
+  <div class="screen" id="s-users">
+    <div class="page-header">
+      <div>
+        <p class="page-title">🏃 מעקב ריצות</p>
+        <p style="font-size:13px;color:#888;margin-top:2px">בחר משתמש לצפייה בריצות</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="key-badge" onclick="changeKey()">🔑 מפתח API</button>
+        <button class="btn btn-g btn-sm" onclick="openAddUser()">+ משתמש חדש</button>
+      </div>
+    </div>
+    <div id="users-list"></div>
+  </div>
+
+  <!-- RUNS SCREEN -->
+  <div class="screen" id="s-runs">
+    <button class="back" onclick="goBack()">← חזרה</button>
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" id="r-av"></div>
+        <div>
+          <p style="font-size:16px;font-weight:500" id="r-name"></p>
+          <p style="font-size:12px;color:#888;margin-top:2px" id="r-sub"></p>
+        </div>
+      </div>
+      <button class="btn btn-g btn-sm" onclick="openAddRun()">+ ריצה</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <button class="obtn" onclick="doOverall()">🤖 ניתוח פעילות כוללת</button>
+    <div class="tbl-wrap">
+      <div class="rrow hdr"><span>תאריך</span><span>מרחק</span><span>זמן</span><span>קצב</span><span>קל'</span><span></span></div>
+      <div id="runs-list"></div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- USER MODAL -->
+<div class="mbg" id="m-user" style="display:none" onclick="cm(event,'m-user')">
+  <div class="mbox" onclick="event.stopPropagation()">
+    <p style="font-size:15px;font-weight:500;margin-bottom:4px">משתמש חדש</p>
+    <p style="font-size:12px;color:#888;margin-bottom:14px">הנתונים עוזרים לAI לנתח נכון</p>
+    <div class="irow"><label>שם</label><input id="u-name" placeholder="יונתן"/></div>
+    <div class="g3">
+      <div class="irow"><label>גיל</label><input type="number" id="u-age" placeholder="28"/></div>
+      <div class="irow"><label>משקל ק"ג</label><input type="number" id="u-wt" placeholder="72"/></div>
+      <div class="irow"><label>גובה ס"מ</label><input type="number" id="u-ht" placeholder="175"/></div>
+    </div>
+    <div class="irow"><label>צבע</label>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <div class="cdot on" style="background:#1D9E75" data-c="green" onclick="sc(this)"></div>
+        <div class="cdot" style="background:#185FA5" data-c="blue" onclick="sc(this)"></div>
+        <div class="cdot" style="background:#854F0B" data-c="amber" onclick="sc(this)"></div>
+        <div class="cdot" style="background:#993C1D" data-c="coral" onclick="sc(this)"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="document.getElementById('m-user').style.display='none'">ביטול</button>
+      <button class="btn btn-g btn-sm" onclick="saveUser()">שמור</button>
+    </div>
+  </div>
+</div>
+
+<!-- RUN MODAL -->
+<div class="mbg" id="m-run" style="display:none" onclick="cm(event,'m-run')">
+  <div class="mbox" onclick="event.stopPropagation()">
+    <p style="font-size:15px;font-weight:500;margin-bottom:14px">הוסף ריצה</p>
+    <div class="tabs">
+      <div class="tab on" id="t-img" onclick="sw('img')">📷 סריקת תמונה</div>
+      <div class="tab" id="t-man" onclick="sw('manual')">✏️ הזנה ידנית</div>
+    </div>
+
+    <div class="panel on" id="p-img">
+      <input type="file" id="img-inp" accept="image/*" style="display:none" onchange="onImg(event)"/>
+      <div class="dz" id="dz" onclick="document.getElementById('img-inp').click()">
+        <img id="thumb" class="thumb"/>
+        <span id="dz-ico" style="font-size:22px">📷</span>
+        <p id="dz-lbl" style="font-size:13px;color:#888">לחץ להעלאת צילום מסך</p>
+        <p id="dz-sub" style="font-size:11px;color:#aaa">מומלץ לצלם רק את חלק הנתונים</p>
+      </div>
+      <div id="scan-msg" style="display:none;margin-bottom:10px"></div>
+      <button class="btn btn-g" id="scan-btn" style="display:none;width:100%;margin-bottom:12px" onclick="doScan()">סרוק ומלא נתונים ↗</button>
+      <div id="scan-flds" style="display:none">
+        <p style="font-size:12px;color:#888;margin-bottom:10px">בדוק ותקן:</p>
+        <div class="irow"><label>תאריך</label><input type="date" id="s-date"/></div>
+        <div class="g2">
+          <div class="irow"><label>מרחק ק"מ</label><input type="number" id="s-dist" step="0.1" oninput="uc('s')"/></div>
+          <div class="irow"><label>זמן MM:SS</label><input type="text" id="s-time" placeholder="10:35" maxlength="5" oninput="acl(this);uc('s')"/></div>
+        </div>
+        <div class="irow"><label>קלוריות (ריק = חישוב אוטומטי)</label><input type="number" id="s-cal" oninput="uc('s')"/></div>
+        <div class="g2">
+          <div class="cf"><div class="cfl">קצב</div><div class="cfv" id="s-pace" style="color:#185FA5">—</div></div>
+          <div class="cf"><div class="cfl">קלוריות</div><div class="cfv" id="s-kcal" style="color:#854F0B">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-man">
+      <div class="irow"><label>תאריך</label><input type="date" id="m-date"/></div>
+      <div class="g2">
+        <div class="irow"><label>מרחק ק"מ</label><input type="number" id="m-dist" placeholder="2.0" step="0.1" oninput="uc('m')"/></div>
+        <div class="irow"><label>זמן MM:SS</label><input type="text" id="m-time" placeholder="10:35" maxlength="5" oninput="acl(this);uc('m')"/></div>
+      </div>
+      <p class="hint">הקלד 2 ספרות ← : נוסף אוטומטית</p>
+      <div class="irow"><label>קלוריות (ריק = חישוב אוטומטי)</label><input type="number" id="m-cal" oninput="uc('m')"/></div>
+      <div class="g2">
+        <div class="cf"><div class="cfl">קצב</div><div class="cfv" id="m-pace" style="color:#185FA5">—</div></div>
+        <div class="cf"><div class="cfl">קלוריות</div><div class="cfv" id="m-kcal" style="color:#854F0B">—</div></div>
+      </div>
+    </div>
+
+    <div class="ai-card" id="ai-card">
+      <div class="ai-lbl">🤖 ניתוח AI</div>
+      <div id="ai-txt"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="document.getElementById('m-run').style.display='none'">ביטול</button>
+      <button class="btn btn-g btn-sm" id="save-btn" onclick="saveRun()">שמור ונתח ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERALL MODAL -->
+<div class="mbg" id="m-overall" style="display:none" onclick="cm(event,'m-overall')">
+  <div class="mbox mbox-lg" onclick="event.stopPropagation()">
+    <p style="font-size:15px;font-weight:500;margin-bottom:4px">🤖 ניתוח פעילות כוללת</p>
+    <p style="font-size:12px;color:#888;margin-bottom:14px" id="ov-sub"></p>
+    <div id="ov-body" style="font-size:13px;line-height:1.85;color:#1a1a1a"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="document.getElementById('m-overall').style.display='none'">סגור</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CL={green:{bg:'#E1F5EE',tx:'#0F6E56'},blue:{bg:'#E6F1FB',tx:'#185FA5'},amber:{bg:'#FAEEDA',tx:'#854F0B'},coral:{bg:'#FAECE7',tx:'#993C1D'}};
+let users=[],cu=null,selC='green',imgB64=null,imgType='image/jpeg',mode='img',apiKey='';
+
+// ── init ──
+function init(){
+  apiKey=localStorage.getItem('rt-apikey')||'';
+  const raw=localStorage.getItem('rt-users');
+  users=raw?JSON.parse(raw):[];
+  if(!users.length)users=[{id:'u1',name:'יונתן',color:'green',age:28,weight:72,height:175,runs:[]}];
+  save();
+  if(apiKey){show('s-users');renderU();}
+  else show('s-key');
+}
+function save(){localStorage.setItem('rt-users',JSON.stringify(users));}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function setKey(){
+  const k=document.getElementById('api-key-input').value.trim();
+  if(!k){alert('הכנס מפתח API');return;}
+  apiKey=k;localStorage.setItem('rt-apikey',k);
+  show('s-users');renderU();
+}
+function changeKey(){
+  const k=prompt('הכנס מפתח API חדש:',apiKey);
+  if(k){apiKey=k;localStorage.setItem('rt-apikey',k);}
+}
+
+// ── time helpers ──
+function acl(el){let v=el.value.replace(/\D/g,'');if(v.length>2)v=v.slice(0,2)+':'+v.slice(2,4);el.value=v;}
+function pt(v){if(!v)return null;const s=String(v).trim(),p=s.split(':');if(p.length===2)return(+p[0]||0)+(+p[1]||0)/60;if(p.length===3)return(+p[0]||0)*60+(+p[1]||0)+(+p[2]||0)/60;return+s||null;}
+function fp(p){if(!p||isNaN(p))return'—';const m=Math.floor(p);let s=Math.round((p-m)*60);if(s===60)return`${m+1}:00`;return`${m}:${String(s).padStart(2,'0')}`;}
+function fd(m){if(!m||isNaN(m))return'—';const mm=Math.floor(m);let ss=Math.round((m-mm)*60);if(ss===60)return`${mm+1}:00`;return`${mm}:${String(ss).padStart(2,'0')}`;}
+function cc(d,t,w){return Math.round(8*(w||70)*(t/60));}
+function fdate(d){if(!d)return'';const p=d.split('-');return`${p[2]}.${p[1]}`;}
+
+function uc(pfx){
+  const dEl=document.getElementById(pfx==='s'?'s-dist':'m-dist');
+  const tEl=document.getElementById(pfx==='s'?'s-time':'m-time');
+  const cEl2=document.getElementById(pfx==='s'?'s-cal':'m-cal');
+  const dist=parseFloat(dEl?.value);const timeMins=pt(tEl?.value);const mc=parseInt(cEl2?.value);
+  const w=cu?.weight||70;
+  document.getElementById(pfx==='s'?'s-pace':'m-pace').textContent=(dist>0&&timeMins>0)?fp(timeMins/dist)+' דק\'':'—';
+  const cal=mc||((dist>0&&timeMins>0)?cc(dist,timeMins,w):0);
+  document.getElementById(pfx==='s'?'s-kcal':'m-kcal').textContent=cal?cal+' קל\'':'—';
+}
+
+// ── render users ──
+function renderU(){
+  const el=document.getElementById('users-list');el.innerHTML='';
+  if(!users.length){el.innerHTML='<div class="empty">אין משתמשים — הוסף את הראשון!</div>';return;}
+  users.forEach(u=>{
+    const c=CL[u.color]||CL.green;
+    const km=u.runs.reduce((s,r)=>s+parseFloat(r.dist||0),0);
+    const cal=u.runs.reduce((s,r)=>s+parseInt(r.calories||0),0);
+    const d=document.createElement('div');d.className='user-card';
+    d.innerHTML=`<div class="avatar" style="background:${c.bg};color:${c.tx}">${u.name[0]}</div>
+      <div style="flex:1">
+        <p style="font-weight:500;font-size:14px;margin-bottom:2px">${u.name}</p>
+        <p style="font-size:12px;color:#888">${u.age||'—'} שנים · ${u.weight||'—'} ק"ג · ${u.height||'—'} ס"מ</p>
+        <p style="font-size:12px;color:#888;margin-top:1px">${u.runs.length} ריצות · ${km.toFixed(1)} ק"מ · ${cal.toLocaleString()} קל'</p>
+      </div>
+      <button class="btn btn-sm btn-r" onclick="event.stopPropagation();delUser('${u.id}')">מחק</button>`;
+    d.onclick=()=>openUser(u.id);el.appendChild(d);
+  });
+}
+
+function openUser(id){
+  cu=users.find(u=>u.id===id);if(!cu)return;
+  const c=CL[cu.color]||CL.green;
+  const av=document.getElementById('r-av');av.textContent=cu.name[0];av.style.background=c.bg;av.style.color=c.tx;
+  document.getElementById('r-name').textContent=cu.name;
+  renderStats();renderRuns();show('s-runs');
+}
+function goBack(){cu=null;show('s-users');renderU();}
+
+function renderStats(){
+  const runs=cu.runs,km=runs.reduce((s,r)=>s+parseFloat(r.dist||0),0),cal=runs.reduce((s,r)=>s+parseInt(r.calories||0),0);
+  const paced=runs.filter(r=>r.pace),best=paced.length?Math.min(...paced.map(r=>r.pace)):null,avg=paced.length?paced.reduce((s,r)=>s+r.pace,0)/paced.length:null;
+  const longestRun=runs.length?Math.max(...runs.map(r=>parseFloat(r.dist||0))):0;
+  document.getElementById('r-sub').textContent=`${runs.length} ריצות`;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="sl">סה"כ ק"מ</div><div class="sv" style="color:#1D9E75">${km.toFixed(1)}</div></div>
+    <div class="stat"><div class="sl">קצב ממוצע</div><div class="sv" style="color:#185FA5">${avg?fp(avg):'—'}</div></div>
+    <div class="stat"><div class="sl">קצב הכי טוב</div><div class="sv" style="color:#0F6E56">${best?fp(best):'—'}</div></div>
+    <div class="stat"><div class="sl">ריצה הכי ארוכה</div><div class="sv" style="color:#854F0B">${longestRun>0?longestRun.toFixed(1)+' ק"מ':'—'}</div></div>
+    <div class="stat" style="grid-column:1/-1"><div class="sl">קלוריות שרופות</div><div class="sv" style="color:#993C1D">${cal.toLocaleString()}</div></div>`;
+}
+
+function renderRuns(){
+  const el=document.getElementById('runs-list');el.innerHTML='';
+  const runs=[...cu.runs].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!runs.length){el.innerHTML='<div class="empty">עוד אין ריצות — הוסף את הראשונה!</div>';return;}
+  runs.forEach((r,i)=>{
+    const prev=runs[i+1];
+    let pdTag='',ddTag='';
+    if(prev&&r.pace&&prev.pace){const sec=Math.round((prev.pace-r.pace)*60);if(Math.abs(sec)>=2)pdTag=sec>0?` <span class="up">▲${sec}שנ'</span>`:`<span class="dn"> ▼${Math.abs(sec)}שנ'</span>`;}
+    if(prev&&r.dist&&prev.dist){const diff=parseFloat(r.dist)-parseFloat(prev.dist);if(Math.abs(diff)>=0.05)ddTag=diff>0?`<span class="up"> +${diff.toFixed(1)}</span>`:`<span class="dn"> ${diff.toFixed(1)}</span>`;}
+    const row=document.createElement('div');row.className='rrow';
+    row.style.cursor='pointer';
+    row.onclick=(e)=>{if(!e.target.classList.contains('xbtn'))openRunDetail(r);};
+    row.innerHTML=`<span style="color:#888;font-size:11px">${fdate(r.date)}</span>
+      <span style="color:#1D9E75;font-weight:500">${r.dist}${ddTag}</span>
+      <span>${fd(r.timeMins)}</span>
+      <span style="color:#185FA5;font-weight:500">${r.pace?fp(r.pace):'—'}${pdTag}</span>
+      <span style="color:#854F0B">${r.calories||'—'}</span>
+      <button class="xbtn" onclick="event.stopPropagation();delRun('${r.id}')">×</button>
+      ${r.note?`<div class="note-row">🤖 ${r.note}</div>`:''}`;
+    el.appendChild(row);
+  });
+}
+
+// ── mode switch ──
+function sw(m){
+  mode=m;
+  document.getElementById('t-img').classList.toggle('on',m==='img');
+  document.getElementById('t-man').classList.toggle('on',m==='manual');
+  document.getElementById('p-img').classList.toggle('on',m==='img');
+  document.getElementById('p-man').classList.toggle('on',m==='manual');
+  document.getElementById('ai-card').classList.remove('on');
+}
+
+// ── image ──
+function onImg(e){
+  const file=e.target.files[0];if(!file)return;
+  imgType=file.type&&file.type.startsWith('image/')?file.type:'image/jpeg';
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    imgB64=ev.target.result.split(',')[1];
+    const th=document.getElementById('thumb');th.src=ev.target.result;th.style.display='block';
+    ['dz-ico','dz-lbl','dz-sub'].forEach(id=>document.getElementById(id).style.display='none');
+    document.getElementById('dz').style.cssText='min-height:auto;padding:8px;cursor:pointer;border:1.5px dashed #ccc;border-radius:8px;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:6px';
+    const sb=document.getElementById('scan-btn');sb.style.display='block';sb.disabled=false;sb.textContent='סרוק ומלא נתונים ↗';
+    document.getElementById('scan-msg').style.display='none';
+    document.getElementById('scan-flds').style.display='none';
+    const kb=Math.round(imgB64.length*0.75/1024);
+    if(kb>900){
+      document.getElementById('scan-msg').style.display='block';
+      document.getElementById('scan-msg').innerHTML=`<span class="pill p-wait">התמונה גדולה (${kb}KB) — עדיף לצלם רק את חלק הנתונים</span>`;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function doScan(){
+  if(!imgB64)return;
+  if(!apiKey){alert('חסר מפתח API — לחץ על "מפתח API" בראש הדף');return;}
+  const btn=document.getElementById('scan-btn'),msg=document.getElementById('scan-msg');
+  btn.textContent='סורק...';btn.disabled=true;
+  msg.style.display='block';msg.innerHTML='<span class="pill p-wait">שולח לAI...</span>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:120,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:imgType,data:imgB64}},
+          {type:'text',text:'Running app screenshot. Respond with ONLY this JSON, no markdown: {"d":distance_km_number,"t":"MM:SS_string","c":calories_int_or_null,"date":"YYYY-MM-DD_or_null"}'}
+        ]}]})
+    });
+    if(!res.ok)throw new Error('שגיאת שרת '+res.status);
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    const j=JSON.parse(data.content.map(x=>x.text||'').join('').replace(/```[a-z]*|```/g,'').trim());
+    if(!j.d&&!j.t)throw new Error('לא זוהו נתונים');
+    document.getElementById('s-dist').value=j.d||'';
+    document.getElementById('s-time').value=j.t||'';
+    document.getElementById('s-cal').value=j.c||'';
+    if(j.date)document.getElementById('s-date').value=j.date;
+    document.getElementById('scan-flds').style.display='block';
+    uc('s');
+    msg.innerHTML=`<span class="pill p-ok">זוהה: ${j.d||'—'} ק"מ · ${j.t||'—'} · קצב ${document.getElementById('s-pace').textContent}</span>`;
+    btn.textContent='✓ זוהה';
+  }catch(err){
+    msg.innerHTML=`<span class="pill p-err">שגיאה: ${err.message.slice(0,60)}</span>`;
+    btn.textContent='נסה שוב';btn.disabled=false;
+  }
+}
+
+function openAddRun(){
+  document.getElementById('m-date').value=new Date().toISOString().split('T')[0];
+  ['s-dist','s-time','s-cal','m-dist','m-time','m-cal'].forEach(id=>document.getElementById(id).value='');
+  ['s-pace','s-kcal','m-pace','m-kcal'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('thumb').style.display='none';
+  ['dz-ico','dz-lbl','dz-sub'].forEach(id=>document.getElementById(id).style.display='block');
+  document.getElementById('dz').style.cssText='border:1.5px dashed #ccc;border-radius:8px;padding:20px;text-align:center;cursor:pointer;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;justify-content:center';
+  document.getElementById('s-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('scan-btn').style.display='none';
+  document.getElementById('scan-msg').style.display='none';
+  document.getElementById('scan-flds').style.display='none';
+  document.getElementById('ai-card').classList.remove('on');
+  document.getElementById('ai-txt').innerHTML='';
+  const sb=document.getElementById('save-btn');sb.disabled=false;sb.textContent='שמור ונתח ↗';
+  imgB64=null;sw('img');
+  document.getElementById('m-run').style.display='flex';
+}
+
+async function callAI(prompt,max){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:max,messages:[{role:'user',content:prompt}]})
+  });
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  return d.content.map(x=>x.text||'').join('').trim();
+}
+
+async function saveRun(){
+  let dist,timeMins,calories;
+  const w=cu?.weight||70;
+  let date;
+  if(mode==='img'){
+    date=document.getElementById('s-date').value||new Date().toISOString().split('T')[0];
+    dist=parseFloat(document.getElementById('s-dist').value);
+    timeMins=pt(document.getElementById('s-time').value);
+    const mc=parseInt(document.getElementById('s-cal').value);
+    calories=mc||(dist&&timeMins?cc(dist,timeMins,w):null);
+    if(!dist||!timeMins){alert('סרוק תמונה ובדוק שהנתונים מולאו, או עבור להזנה ידנית');return;}
+  }else{
+    dist=parseFloat(document.getElementById('m-dist').value);
+    timeMins=pt(document.getElementById('m-time').value);
+    const mc=parseInt(document.getElementById('m-cal').value);
+    calories=mc||(dist&&timeMins?cc(dist,timeMins,w):null);
+    if(!dist||!timeMins){alert('מלא מרחק וזמן');return;}
+  }
+  if(!apiKey){alert('חסר מפתח API');return;}
+  const pace=timeMins/dist;
+  const btn=document.getElementById('save-btn');btn.disabled=true;btn.textContent='מנתח...';
+  const card=document.getElementById('ai-card'),txt=document.getElementById('ai-txt');
+  txt.innerHTML='<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  card.classList.add('on');
+
+  const sorted=[...cu.runs].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const last=sorted.length?sorted[sorted.length-1]:null;
+  const bestP=sorted.filter(r=>r.pace).reduce((b,r)=>r.pace<b?r.pace:b,Infinity);
+  const totalKm=(sorted.reduce((s,r)=>s+parseFloat(r.dist||0),0)+dist).toFixed(1);
+  const bmi=cu.weight&&cu.height?(cu.weight/Math.pow(cu.height/100,2)).toFixed(1):null;
+  let paceChg='ריצה ראשונה',distChg='';
+  if(last){
+    const sec=Math.round((last.pace-pace)*60);
+    if(Math.abs(sec)<2)paceChg='קצב זהה';
+    else if(sec>0)paceChg=`שיפור קצב ${sec} שניות (${fp(last.pace)}→${fp(pace)})`;
+    else paceChg=`ירידה קצב ${Math.abs(sec)} שניות (${fp(last.pace)}→${fp(pace)})`;
+    const dd=dist-parseFloat(last.dist);
+    if(Math.abs(dd)>=0.05)distChg=dd>0?`עלייה ${dd.toFixed(1)}ק"מ`:`ירידה ${Math.abs(dd).toFixed(1)}ק"מ`;
+  }
+  let note='';
+  try{
+    note=await callAI(`מאמן ריצה. ${cu.name} ${cu.age||'?'}שנ' ${w}ק"ג ${cu.height||'?'}ס"מ${bmi?` BMI${bmi}`:''}.
+ריצה: ${dist}ק"מ|${fd(timeMins)}|קצב ${fp(pace)}|${calories||'?'}קל'
+${paceChg}${distChg?' | '+distChg:''}
+${bestP<Infinity?`שיא קצב: ${fp(bestP)}`:''}
+סה"כ: ${sorted.length+1} ריצות|${totalKm}ק"מ
+5 משפטים בעברית: (1)הערכת הריצה (2)שינוי קצב בשניות (3)שינוי מרחק (4)חוזק (5)יעד קונקרטי לריצה הבאה. ישיר, ללא "כל הכבוד".`,500);
+  }catch(e){note=`${dist}ק"מ בקצב ${fp(pace)}. ${paceChg}. ${distChg||''} המשך כך 💪`;}
+  txt.textContent=note;
+  const short=note.split('.').slice(0,2).join('.')+'.';
+  cu.runs.push({id:'r'+Date.now(),date,dist:dist.toFixed(1),timeMins,pace,calories:calories||0,note:short,fullNote:note});
+  save();renderStats();renderRuns();
+  btn.textContent='נשמר ✓';
+  setTimeout(()=>document.getElementById('m-run').style.display='none',5000);
+}
+
+async function doOverall(){
+  if(cu.runs.length<2){alert('צריך לפחות 2 ריצות');return;}
+  if(!apiKey){alert('חסר מפתח API');return;}
+  const body=document.getElementById('ov-body');
+  document.getElementById('ov-sub').textContent=`${cu.name} · ${cu.runs.length} ריצות`;
+  body.innerHTML='<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  document.getElementById('m-overall').style.display='flex';
+  const sorted=[...cu.runs].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const km=cu.runs.reduce((s,r)=>s+parseFloat(r.dist||0),0);
+  const cal=cu.runs.reduce((s,r)=>s+parseInt(r.calories||0),0);
+  const paced=sorted.filter(r=>r.pace);
+  const best=paced.length?Math.min(...paced.map(r=>r.pace)):null;
+  const first=sorted[0],last=sorted[sorted.length-1];
+  const trend=paced.length>=2?Math.round((paced[0].pace-paced[paced.length-1].pace)*60):null;
+  const lines=sorted.map((r,i)=>`${i+1}. ${fdate(r.date)}: ${r.dist}ק"מ קצב ${fp(r.pace)}`).join('\n');
+  const bmi=cu.weight&&cu.height?(cu.weight/Math.pow(cu.height/100,2)).toFixed(1):null;
+  try{
+    const txt=await callAI(`מאמן ריצה. ${cu.name} ${cu.age||'?'}שנ' ${cu.weight||'?'}ק"ג ${cu.height||'?'}ס"מ${bmi?` BMI${bmi}`:''}.
+${cu.runs.length} ריצות|${km.toFixed(1)}ק"מ|${cal.toLocaleString()}קל'
+${best?`שיא: ${fp(best)}`:''}${trend!=null?` | מגמה: ${trend>0?`שיפור ${trend}שנ'`:trend<0?`ירידה ${Math.abs(trend)}שנ'`:'יציב'}`:''}
+ראשונה: ${fdate(first.date)} ${first.dist}ק"מ ${fp(first.pace)} | אחרונה: ${fdate(last.date)} ${last.dist}ק"מ ${fp(last.pace)}
+${lines}
+6 משפטים בעברית: (1)סיכום (2)מגמת קצב בשניות (3)מגמת מרחק (4)הישג בולט (5)תחום לשיפור (6)יעדים לחודש הקרוב`,600);
+    body.textContent=txt;
+  }catch(e){body.innerHTML=`<span class="pill p-err">שגיאה: ${e.message.slice(0,80)}</span>`;}
+}
+
+function openRunDetail(r){
+  document.getElementById('det-title').textContent=`ריצה — ${fdate(r.date)}`;
+  document.getElementById('det-sub').textContent=`${r.dist} ק"מ · ${fd(r.timeMins)} · קצב ${fp(r.pace)}`;
+  document.getElementById('det-stats').innerHTML=`
+    <div class="cf"><div class="cfl">מרחק</div><div class="cfv" style="color:#1D9E75">${r.dist} ק"מ</div></div>
+    <div class="cf"><div class="cfl">זמן</div><div class="cfv">${fd(r.timeMins)}</div></div>
+    <div class="cf"><div class="cfl">קצב</div><div class="cfv" style="color:#185FA5">${fp(r.pace)} דק'</div></div>
+    <div class="cf"><div class="cfl">קלוריות</div><div class="cfv" style="color:#854F0B">${r.calories||'—'}</div></div>`;
+  const aiEl=document.getElementById('det-ai');
+  if(r.fullNote){aiEl.style.display='block';aiEl.innerHTML='<div style="font-size:11px;font-weight:500;color:#0F6E56;margin-bottom:6px">🤖 ניתוח AI</div>'+r.fullNote;}
+  else{aiEl.style.display='none';}
+  document.getElementById('m-detail').style.display='flex';
+}
+async function delRun(id){cu.runs=cu.runs.filter(r=>r.id!==id);save();renderStats();renderRuns();}
+function openAddUser(){['u-name','u-age','u-wt','u-ht'].forEach(id=>document.getElementById(id).value='');selC='green';document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('on'));document.querySelector('[data-c="green"]').classList.add('on');document.getElementById('m-user').style.display='flex';}
+function sc(el){document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('on'));el.classList.add('on');selC=el.dataset.c;}
+async function saveUser(){
+  const name=document.getElementById('u-name').value.trim();if(!name)return;
+  users.push({id:'u'+Date.now(),name,color:selC,age:+document.getElementById('u-age').value||null,weight:+document.getElementById('u-wt').value||null,height:+document.getElementById('u-ht').value||null,runs:[]});
+  save();document.getElementById('m-user').style.display='none';renderU();
+}
+async function delUser(id){users=users.filter(u=>u.id!==id);save();renderU();}
+function cm(e,id){if(e.target===document.getElementById(id))document.getElementById(id).style.display='none';}
+
+init();
+</script>
+
+<!-- RUN DETAIL MODAL -->
+<div class="mbg" id="m-detail" style="display:none" onclick="cm(event,'m-detail')">
+  <div class="mbox mbox-lg" onclick="event.stopPropagation()">
+    <p style="font-size:15px;font-weight:500;margin-bottom:4px" id="det-title">פרטי ריצה</p>
+    <p style="font-size:12px;color:#888;margin-bottom:14px" id="det-sub"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px" id="det-stats"></div>
+    <div id="det-ai" style="background:#f1efe8;border-radius:10px;padding:14px 16px;border-right:3px solid #1D9E75;font-size:13px;line-height:1.8;display:none"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="document.getElementById('m-detail').style.display='none'">סגור</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
